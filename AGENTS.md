@@ -1,8 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents (Claude Code, etc.) when working with code in this repository. CLAUDE.md is a symlink to this file.
-
-Ultralytics PETSYS (AGPL-3.0) analyzes gamma scatter interactions recorded on LYSO scintillator crystals coupled to SiPMs, using data taken with PETSYS electronics in Lisbon in 2017. It performs energy calibration and coincidence timing-resolution studies relevant to Positron Emission Tomography, in a MATLAB script (`testSingles.m`) and an equivalent Python port (`test_singles.py`).
+Energy calibration and coincidence timing analysis of 2017 PETSYS LYSO/SiPM singles data, in MATLAB (`testSingles.m`) and a Python port (`test_singles.py`).
 
 ## Core Principles (CRITICAL)
 
@@ -31,22 +29,19 @@ After opening a PR:
 ## Commands
 
 ```bash
-python -m pip install matplotlib numpy pandas scipy seaborn # Python dependencies (no requirements.txt in this repo)
-python test_singles.py                                      # Python analysis, writes time_resolution.png and energy_calibration.png
+python -m pip install matplotlib numpy pandas scipy seaborn # no requirements.txt
+python test_singles.py                                      # from the repo root; writes time_resolution.png and energy_calibration.png
 ```
 
-```matlab
-testSingles  % MATLAB analysis; needs Statistics and Machine Learning + Signal Processing toolboxes
-```
+`testSingles` (MATLAB) needs [ultralytics/functions-matlab](https://github.com/ultralytics/functions-matlab) on the path (`fcnloadtextfile`, `minmax3`, `sca`, `fhistogram`, `fig`). There are no tests; CI is only `format.yml` (Ultralytics Actions) and `cla.yml`.
 
-The MATLAB path additionally requires [ultralytics/functions-matlab](https://github.com/ultralytics/functions-matlab) on the MATLAB path (`fcnloadtextfile`, `minmax3`, `sca`, `fhistogram` all live there).
+## Where to look
 
-## Architecture
+- Input → `my_data_singles.txt` (columns: time in ps, energy in ADC samples, channel id), read by both scripts.
+- MATLAB analysis and the pre-fit `Exp1fit`/`Exp2fit`/`PCHIPfit` calibration objects → `testSingles.m`, `Efits.mat`.
+- Python port (calibration fit done inline with `curve_fit`) → `test_singles.py`; `results.png` is the README figure.
 
-Both entry points read the checked-in `my_data_singles.txt` (one row per single event: time in ps, energy in samples, channel id) and run the same four steps: calibrate energy from samples to keV against the known 344 keV Compton edge and the 511 keV and 1274 keV peaks, select 400–600 keV candidates, sort by time, then histogram the time differences of opposite-channel pairs within 1 ns to measure coincidence timing resolution. `test_singles.py` fits the calibration inline with `scipy.optimize.curve_fit`; `testSingles.m` loads the pre-saved `Exp1fit`/`Exp2fit`/`PCHIPfit` objects from `Efits.mat` and plots all three. `results.png` is the reference output shown in the README.
+## Pitfalls
 
-## Conventions
-
-- Every source file starts with `% Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license` (MATLAB) or the `#` equivalent (Python) — Ultralytics Actions adds headers automatically; don't add or revert them manually.
-- Python formatting (Ruff + docformatter), Prettier, and codespell run automatically on PR branches via `.github/workflows/format.yml`; there is no local lint config and no test suite.
-- Keep the MATLAB and Python implementations equivalent — a change to the analysis in one belongs in the other.
+- Keep the two implementations equivalent: calibration points (`px`/`py`), the 400–600 keV window, the 1 ns pair window, and the channel `309` sign flip appear in both.
+- `test_singles.py` uses `sns.distplot`, deprecated in seaborn 0.11 and slated for removal in 0.14; it still runs (with warnings) on 0.13.
