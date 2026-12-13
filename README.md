@@ -61,7 +61,7 @@ The scripts generate graphical outputs and insights, including visualizations li
 
 If you find this dataset or our analysis tools beneficial for your research, please acknowledge our work by citing the DOI provided:
 
-[![DOI](https://zenodo.org/badge/133869433.svg)](https://zenodo.org/badge/latestdoi/133869433)
+[![DOI](https://zenodo.org/badge/133869433.svg)](https://doi.org/10.5281/zenodo.3464559)
 
 ## 💡 Contribute
 
